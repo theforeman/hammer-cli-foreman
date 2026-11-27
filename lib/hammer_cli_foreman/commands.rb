@@ -239,6 +239,9 @@ module HammerCLIForeman
 
     RETRIEVE_ALL_PER_PAGE = 1000
     DEFAULT_PER_PAGE = 20
+    # Matches the pattern Foreman's own API uses for per_page: a positive
+    # integer, or 'all' for resources whose apidoc accepts it.
+    PER_PAGE_PATTERN = /\A([1-9]\d*|all)\z/
 
     def self.output(definition = nil, &block)
       super
@@ -271,12 +274,35 @@ module HammerCLIForeman
       super(*names) || %w(list index)
     end
 
+    def validate_options
+      super
+      if respond_to?(:option_per_page)
+        per_page = options['option_per_page'] || HammerCLI::Settings.get(:ui, :per_page)
+        if per_page && invalid_per_page?(per_page)
+          raise HammerCLI::Options::Validators::ValidationError, _("Option --per-page must be a positive integer.")
+        end
+      end
+    end
+
+    def invalid_per_page?(per_page)
+      !per_page.to_s.match?(PER_PAGE_PATTERN) || (per_page.to_s == 'all' && !per_page_supports_all?)
+    end
+
+    def per_page_supports_all?
+      return true unless resource && action
+      param = resource.action(action).params.find { |p| p.name == 'per_page' }
+      param.nil? || param.expected_type.to_s != 'numeric'
+    end
+
     def execute
       if should_retrieve_all?
         retrieve_all
       else
         self.option_page = (self.option_page || 1).to_i if respond_to?(:option_page)
-        self.option_per_page = (self.option_per_page || HammerCLI::Settings.get(:ui, :per_page) || DEFAULT_PER_PAGE).to_i if respond_to?(:option_per_page)
+        if respond_to?(:option_per_page)
+          per_page = self.option_per_page || HammerCLI::Settings.get(:ui, :per_page) || DEFAULT_PER_PAGE
+          self.option_per_page = per_page == 'all' ? per_page : per_page.to_i
+        end
         print_data(send_request)
       end
 
