@@ -64,6 +64,39 @@ module HammerCLIForeman
     end
 
 
+    class SyncBootFilesCommand < HammerCLIForeman::Command
+      action :sync_boot_files
+      command_name "sync-boot-files"
+      desc _("Sync boot files for an operating system to TFTP/HTTPBoot Smart Proxies")
+
+      option "--id", "ID", _("Operating system ID"),
+        :referenced_resource => 'operatingsystem'
+      option "--title", "TITLE", _("Operating system title"),
+        :referenced_resource => 'operatingsystem'
+      option "--medium-id", "MEDIUM_ID",
+        _("Installation medium ID (optional if only one is eligible). For Katello content, sync the Kickstart repository"),
+        :format => HammerCLI::Options::Normalizers::Number.new
+      option "--smart-proxy-ids", "SMART_PROXY_IDS",
+        _("TFTP/HTTPBoot Smart Proxy IDs; omit to use all capable proxies"),
+        :format => HammerCLI::Options::Normalizers::List.new
+
+      success_message _("Boot file sync requested.")
+      failure_message _("Could not request boot file sync")
+
+      def validate_options
+        super
+        validator.any(:option_id, :option_title).required
+      end
+
+      def request_params
+        params = { 'id' => get_identifier }
+        params['medium_id'] = option_medium_id unless option_medium_id.nil?
+        params['smart_proxy_ids'] = option_smart_proxy_ids unless option_smart_proxy_ids.nil?
+        params
+      end
+    end
+
+
     class SetParameterCommand < HammerCLIForeman::Parameter::SetCommand
       desc _("Create or update parameter for an operating system")
 
