@@ -156,4 +156,35 @@ describe HammerCLIForeman::OperatingSystem do
     end
 
   end
+
+
+  describe "SyncBootFilesCommand" do
+
+    let(:cmd) { HammerCLIForeman::OperatingSystem::SyncBootFilesCommand.new("", ctx) }
+
+    it "builds parameters for a medium source" do
+      cmd.parse(["--id=7", "--source-id=10"])
+
+      _(cmd.request_params).must_equal(
+        "id" => "7",
+        "source" => {
+          "type" => "medium",
+          "id" => 10
+        }
+      )
+    end
+
+    it "includes a source type and selected smart proxies" do
+      cmd.parse(["--id=7", "--source-type=custom", "--source-id=10", "--smart-proxy-ids=1,2"])
+
+      _(cmd.request_params).must_equal(
+        "id" => "7",
+        "source" => {
+          "type" => "custom",
+          "id" => 10
+        },
+        "smart_proxy_ids" => ["1", "2"]
+      )
+    end
+  end
 end
