@@ -64,6 +64,17 @@ module HammerCLIForeman
     end
 
 
+    class SyncBootFilesCommand < HammerCLIForeman::Command
+      action :sync_boot_files
+      command_name "sync-boot-files"
+
+      success_message _("Boot file sync requested.")
+      failure_message _("Could not request boot file sync")
+
+      build_options
+    end
+
+
     class SetParameterCommand < HammerCLIForeman::Parameter::SetCommand
       desc _("Create or update parameter for an operating system")
 

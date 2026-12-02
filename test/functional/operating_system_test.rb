@@ -48,6 +48,30 @@ describe 'operating_system' do
       _(result.exit_code).must_equal HammerCLI::EX_OK
     end
   end
+
+  describe 'sync boot files' do
+    it 'requests boot file synchronization for the selected medium and proxies' do
+      api_expects(:operatingsystems, :sync_boot_files, 'Sync boot files').with_params(
+        'id' => '7',
+        'medium_id' => 10,
+        'smart_proxy_ids' => ['1', '2']
+      ).returns({})
+
+      result = run_cmd(%w[os sync-boot-files --id=7 --medium-id=10 --smart-proxy-ids=1,2])
+
+      assert_cmd(success_result("Boot file sync requested.\n"), result)
+    end
+
+    it 'requests boot file synchronization without optional medium or proxy IDs' do
+      api_expects(:operatingsystems, :sync_boot_files, 'Sync boot files').with_params(
+        'id' => '7'
+      ).returns({})
+
+      result = run_cmd(%w[os sync-boot-files --id=7])
+
+      assert_cmd(success_result("Boot file sync requested.\n"), result)
+    end
+  end
 end
 
 
