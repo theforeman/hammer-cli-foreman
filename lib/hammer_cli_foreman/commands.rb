@@ -271,12 +271,22 @@ module HammerCLIForeman
       super(*names) || %w(list index)
     end
 
+    def validate_options
+      super
+      if respond_to?(:option_per_page) && !option_per_page.nil? && option_per_page != 'all' && option_per_page.to_i <= 0
+        raise HammerCLI::Options::Validators::ValidationError, _("Option --per-page must be a positive integer.")
+      end
+    end
+
     def execute
       if should_retrieve_all?
         retrieve_all
       else
         self.option_page = (self.option_page || 1).to_i if respond_to?(:option_page)
-        self.option_per_page = (self.option_per_page || HammerCLI::Settings.get(:ui, :per_page) || DEFAULT_PER_PAGE).to_i if respond_to?(:option_per_page)
+        if respond_to?(:option_per_page)
+          per_page = self.option_per_page || HammerCLI::Settings.get(:ui, :per_page) || DEFAULT_PER_PAGE
+          self.option_per_page = per_page == 'all' ? per_page : per_page.to_i
+        end
         print_data(send_request)
       end
 
