@@ -156,4 +156,34 @@ describe HammerCLIForeman::OperatingSystem do
     end
 
   end
+
+
+  describe "SyncBootFilesCommand" do
+
+    let(:cmd) { HammerCLIForeman::OperatingSystem::SyncBootFilesCommand.new("", ctx) }
+
+    before do
+      cmd.resource.stubs(:has_action?).with(:sync_boot_files).returns(true)
+    end
+
+    with_params ["--id=7"] do
+      it_should_call_action :sync_boot_files, { "id" => "7" }
+    end
+
+    with_params ["--id=7", "--medium-id=10", "--smart-proxy-ids=1,2"] do
+      it_should_call_action :sync_boot_files, {
+        "id" => "7",
+        "medium_id" => 10,
+        "smart_proxy_ids" => ["1", "2"]
+      }
+    end
+
+    with_params ["--title=RedHat 9.4", "--medium-id=10"] do
+      it_should_call_action :sync_boot_files, { "id" => 1, "medium_id" => 10 }
+    end
+
+    with_params ["--id=7", "--smart-proxy-ids=1,2"] do
+      it_should_call_action :sync_boot_files, { "id" => "7", "smart_proxy_ids" => ["1", "2"] }
+    end
+  end
 end
