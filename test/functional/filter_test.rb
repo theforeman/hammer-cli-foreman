@@ -90,4 +90,16 @@ describe 'filter' do
       assert_cmd(success_result("Permission filter deleted.\n"), result)
     end
   end
+
+  describe 'taxonomy options' do
+    it 'create --help should not offer location/organization options' do
+      result = run_cmd(%w[filter create --help])
+      refute_match(/--(location|organization)/, result.out)
+    end
+
+    it 'update --help should not offer location/organization options' do
+      result = run_cmd(%w[filter update --help])
+      refute_match(/--(location|organization)/, result.out)
+    end
+  end
 end
