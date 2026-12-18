@@ -37,6 +37,11 @@ describe 'filter' do
       result = run_cmd(@cmd + params)
       assert_cmd(success_result("Permission filter for [%<resource_type_label>s] created.\n"), result)
     end
+
+    it 'should not offer taxonomy context options' do
+      result = run_cmd(@cmd + ['--help'])
+      refute_match(/--(location|organization)/, result.out)
+    end
   end
 
   describe 'list' do
@@ -88,6 +93,13 @@ describe 'filter' do
 
       result = run_cmd(@cmd + params)
       assert_cmd(success_result("Permission filter deleted.\n"), result)
+    end
+  end
+
+  describe 'update' do
+    it 'should not offer taxonomy context options' do
+      result = run_cmd(%w[filter update --help])
+      refute_match(/--(location|organization)/, result.out)
     end
   end
 end
