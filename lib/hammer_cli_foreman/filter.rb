@@ -51,7 +51,10 @@ module HammerCLIForeman
       success_message _("Permission filter for [%<resource_type_label>s] created.")
       failure_message _("Could not create the permission filter")
 
-      build_options
+      build_options do |o|
+        o.expand.except(:locations, :organizations)
+        o.without(:location_id, :organization_id)
+      end
     end
 
 
@@ -63,7 +66,10 @@ module HammerCLIForeman
         @filter ||= HammerCLIForeman.foreman_resource!(:filters).action(:show).call({ :id => get_identifier }, request_headers, request_options)
       end
 
-      build_options
+      build_options do |o|
+        o.expand.except(:locations, :organizations)
+        o.without(:location_id, :organization_id)
+      end
     end
 
 
